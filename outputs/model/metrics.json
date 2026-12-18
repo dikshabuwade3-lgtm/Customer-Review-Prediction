@@ -1,0 +1,49 @@
+{
+  "chosen_model": {
+    "algorithm": "Random forest",
+    "settings": {
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    }
+  },
+  "selection_rule": "Highest tuning PR-AUC (unhappy). Simpler algorithm if within 0.005.",
+  "tuning": {
+    "Average": {
+      "roc_auc": 0.5,
+      "pr_auc_unhappy": 0.2932,
+      "brier": 0.2118
+    },
+    "Late-delivery rule": {
+      "roc_auc": 0.6903,
+      "pr_auc_unhappy": 0.5076,
+      "brier": 0.1611
+    },
+    "Model (Random forest)": {
+      "roc_auc": 0.7817,
+      "pr_auc_unhappy": 0.682,
+      "brier": 0.1487
+    }
+  },
+  "test": {
+    "Average": {
+      "roc_auc": 0.5,
+      "pr_auc_unhappy": 0.1917,
+      "brier": 0.1561
+    },
+    "Late-delivery rule": {
+      "roc_auc": 0.6008,
+      "pr_auc_unhappy": 0.3049,
+      "brier": 0.1386
+    },
+    "Model (Random forest)": {
+      "roc_auc": 0.702,
+      "pr_auc_unhappy": 0.473,
+      "brier": 0.1309
+    }
+  },
+  "orders": {
+    "train": 37907,
+    "tune": 19146,
+    "test": 29445
+  }
+}
