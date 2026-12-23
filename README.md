@@ -1,4 +1,4 @@
-# Predicting Customer Rating to Guide Engagement Strategy (Random Forest, Python)
+# Predicting Customer Ratings to Guide Engagement Strategy (Random Forest, Python)
 
 An e-commerce marketplace sends every customer a review survey after an order. This analysis predicts, at the moment each survey goes out, how likely the customer is to leave a positive review. It then places every customer in one of 3 groups and sets out an engagement action for each group.
 
@@ -17,13 +17,13 @@ An e-commerce marketplace sends every customer a review survey after an order. T
 
 ## 1. Business problem
 
-Unhappy customers write reviews more often than happy ones. In the test months, 1 to 3 star reviews were 19.2% of all reviews but 31.3% of written reviews. Happy customers mostly stay silent.
+Unhappy customers write comments more often than happy ones. In the test months, 1 to 3 star reviews were 19.2% of all reviews but 31.3% of written reviews. Happy customers mostly stay silent.
 
 The marketplace wants to act **before** the customer reviews:
 
 - recover customers who are likely to be unhappy,
 - check in with customers who could go either way,
-- encourage happy customers to write a review.
+- encourage happy customers to write a comment.
 
 **Key question:** at the moment the review survey is sent, how likely is each customer to give a positive review, and what should the company do for each type of customer?
 
@@ -33,7 +33,7 @@ The marketplace wants to act **before** the customer reviews:
 - **Files used:** 8 CSV files in `data/raw/`: orders, order items, payments, reviews, products, sellers, customers, and category name translations.
 - **Changes from the public files:**
   - The reviews file has 89,999 rows, a subset of the public file.
-  - Dates are stored as `YYYY-MM-DD HH:MM:SS`, without seconds.
+  - Dates are stored as `YYYY-MM-DD HH:MM:SS`, to the minute (seconds are always 00).
   - 2 missing category translations were added (`pc_gamer`, `portateis_cozinha_e_preparadores_de_alimentos`), and 5 English spellings were fixed.
   - The geolocation file is not used (see section 3.3).
 - **Scope:** 89,198 orders with a review, purchased from January 2017 to August 2018, across all order statuses.
@@ -47,7 +47,7 @@ The marketplace wants to act **before** the customer reviews:
 | Keep purchases from January 2017 to August 2018 | **89,198** |
 
 - **Target:** 1 if the review is 4 or 5 stars, 0 if it is 1 to 3 stars. 76.8% of orders in scope are positive.
-- **Why all order statuses are kept:** orders that never arrived are some of the worst experiences. 61% to 86% of them got a 1-star review, depending on the status. Removing them would hide them.
+- **Why all order statuses are kept:** orders that never arrived are some of the worst experiences. In each status with more than 100 orders, 61% to 86% of them got a 1-star review. Removing them would hide them.
 
 ## 3. Approach
 
@@ -83,7 +83,7 @@ Design choices:
 
 ### 3.4 Model
 
-- **Time-based split:** train on 2017 (37,907 orders), tune on January to March 2018 (19,146), test on April to August 2018 (29,445). The test months were used once, at the end.
+- **Time-based split:** train on 2017, with reviews answered by the end of 2017 (37,907 orders), tune on January to March 2018 (19,146), test on April to August 2018 (29,445). The test months were used once, at the end.
 - **Baselines:** the average positive share, and a late-delivery rule (survey sent before delivery, or delivered late).
 - **Candidates:** logistic regression, random forest and gradient boosting, each with 2 to 4 settings.
 - **Selection:** the best PR-AUC for unhappy customers on the tuning months. If 2 models are within 0.005, the simpler one wins. Random forest (0.682) was chosen over gradient boosting (0.683).
@@ -99,7 +99,7 @@ Each month, customers are ranked by their predicted probability of a positive re
 | Uncertain | Next 20% | Automated check-in: "Did everything arrive as expected?" |
 | Likely positive | Top 70% | Review request inviting a written comment or photo |
 
-The split is a business choice. Each company would set it by its own capacity and goals. Here it follows where actual satisfaction changes in the data.
+The split is a business choice, not tuned on the data. Each company would set it by its own capacity and goals.
 
 ## 4. Key findings
 
@@ -151,7 +151,7 @@ Together, these 2 types make up 64.5% of the likely-negative group. Among the re
 
 ## 5. Recommendation
 
-1. **Score every order when the survey is due,** and act on the 3 groups as set out in section 3.5.
+1. **Score every order when the survey is sent,** and act on the 3 groups as set out in section 3.5.
 2. **Ask every customer for a review, with the same incentive for all.** The groups change the wording and timing, never who is asked. Asking only likely-happy customers is review gating, which major review platforms prohibit.
 3. **Stop sending surveys before delivery.** 80.6% of these customers gave 1 to 3 stars.
 4. **Check in on multi-seller orders,** and tell customers at checkout that these orders arrive in several parcels.
